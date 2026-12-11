@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokemon Randomizer Generator – Random Pokemon Generator</title>
+<meta name="description" content="Free Pokemon Randomizer Generator – generate a random Pokemon or a full random team of 6 instantly. See official artwork, types, base stats, height, weight and abilities. Filter by generation (Gen 1–9). Perfect for Nuzlocke runs, challenge runs and team building.">
+<meta name="keywords" content="pokemon randomizer, random pokemon generator, pokemon random generator, random team generator, pokemon team randomizer, nuzlocke randomizer, random pokemon picker">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Pokemon Randomizer Generator – Random Pokemon Generator">
+<meta property="og:description" content="Generate a random Pokemon or a random team of 6 with official artwork, types and base stats. Free, no sign-up, works on mobile.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pokemon Randomizer Generator">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --poke-yellow:#ffcb05;
+  --poke-yellow-dark:#eab308;
+  --poke-blue:#2a75bb;
+  --poke-blue-dark:#1d4e89;
+  --poke-red:#cc0000;
+  --poke-red-dark:#a30000;
+  --ink:#1f2937;
+  --muted:#6b7280;
+  --card:#ffffff;
+  --bg:#f3f6fb;
+  --line:#e5e7eb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+}
+a{color:var(--poke-blue)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.site{
+  background:linear-gradient(135deg,var(--poke-blue) 0%,var(--poke-blue-dark) 55%,#0f2f57 100%);
+  color:#fff;
+  padding:34px 0 30px;
+  text-align:center;
+  border-bottom:6px solid var(--poke-yellow);
+}
+header.site .ball{
+  display:inline-block;font-size:34px;line-height:1;
+  background:var(--poke-red);color:#fff;border:4px solid #fff;
+  width:64px;height:64px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+  margin-bottom:12px;
+}
+header.site h1{
+  font-family:'Fredoka',sans-serif;font-size:clamp(1.7rem,5.4vw,2.6rem);
+  font-weight:700;letter-spacing:.2px;line-height:1.2;
+}
+header.site h1 span{color:var(--poke-yellow)}
+header.site p{opacity:.92;max-width:620px;margin:10px auto 0;font-size:1.02rem}
+main{padding:26px 0 10px}
+.tool{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:22px 18px 26px;box-shadow:0 10px 30px rgba(29,78,137,.10);
+}
+.tool h2{
+  font-family:'Fredoka',sans-serif;font-size:1.35rem;color:var(--poke-blue-dark);
+  margin-bottom:4px;text-align:center;
+}
+.tool .sub{text-align:center;color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.controls{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;
+  margin-bottom:20px;
+}
+.controls label{font-weight:800;font-size:.92rem;color:var(--poke-blue-dark)}
+.controls select{
+  font:inherit;font-weight:700;color:var(--ink);
+  padding:11px 12px;border:2px solid var(--poke-blue);border-radius:12px;
+  background:#fff;min-width:210px;cursor:pointer;
+}
+.btn{
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.05rem;
+  border:none;border-radius:999px;cursor:pointer;
+  padding:13px 24px;transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  background:var(--poke-yellow);color:#1f2937;
+  box-shadow:0 6px 0 var(--poke-yellow-dark),0 10px 18px rgba(0,0,0,.15);
+}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-secondary{
+  background:var(--poke-red);color:#fff;
+  box-shadow:0 6px 0 var(--poke-red-dark),0 10px 18px rgba(0,0,0,.15);
+}
+.btn-secondary:hover{transform:translateY(-2px)}
+.btn-retry{
+  background:var(--poke-blue);color:#fff;padding:10px 20px;font-size:.95rem;
+  box-shadow:0 4px 0 var(--poke-blue-dark);
+}
+.status{min-height:28px;text-align:center;margin-bottom:6px}
+.spinner{
+  display:inline-block;width:34px;height:34px;border-radius:50%;
+  border:4px solid #dbeafe;border-top-color:var(--poke-blue);
+  animation:spin 0.8s linear infinite;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status .loading-text{font-weight:800;color:var(--poke-blue-dark);margin-left:8px;vertical-align:middle}
+.error-box{
+  display:none;background:#fef2f2;border:2px solid #fecaca;color:#991b1b;
+  border-radius:14px;padding:16px;text-align:center;margin:10px auto;max-width:560px;
+}
+.error-box.show{display:block}
+.error-box p{margin-bottom:12px;font-weight:700}
+.results{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.results.team{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;
+}
+.pcard{
+  background:var(--card);border:2px solid var(--line);border-radius:18px;
+  overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08);
+  max-width:520px;margin:0 auto;width:100%;
+}
+.results.team .pcard{max-width:none;margin:0}
+.pcard .phead{
+  padding:16px 16px 10px;text-align:center;
+  background:linear-gradient(180deg,#eff6ff,#fff);
+}
+.pcard .pnum{
+  display:inline-block;background:var(--poke-blue);color:#fff;
+  font-size:.78rem;font-weight:800;letter-spacing:.08em;
+  padding:3px 12px;border-radius:999px;margin-bottom:8px;
+}
+.pcard .pimg{
+  width:170px;height:170px;object-fit:contain;margin:0 auto;display:block;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.18));
+}
+.results.team .pcard .pimg{width:130px;height:130px}
+.pcard h3{
+  font-family:'Fredoka',sans-serif;font-size:1.5rem;color:var(--poke-blue-dark);
+  text-transform:capitalize;margin-top:6px;
+}
+.types{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.type-badge{
+  color:#fff;font-size:.8rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 14px;border-radius:999px;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.pbody{padding:14px 18px 18px}
+.meta-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;
+}
+.meta-cell{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+.meta-cell span{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta-cell strong{font-size:1rem;color:var(--ink)}
+.abilities{margin-bottom:14px;font-size:.95rem}
+.abilities b{color:var(--poke-blue-dark)}
+.abilities .ab{
+  display:inline-block;background:#fef9c3;border:1px solid #fde047;color:#854d0e;
+  border-radius:999px;padding:2px 10px;margin:2px 3px 2px 0;font-weight:700;font-size:.85rem;
+  text-transform:capitalize;
+}
+.stats h4{
+  font-family:'Fredoka',sans-serif;color:var(--poke-blue-dark);font-size:1rem;margin-bottom:8px;
+}
+.stat-row{display:grid;grid-template-columns:86px 34px 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:.88rem}
+.stat-row .sname{font-weight:800;color:#374151}
+.stat-row .sval{font-weight:800;text-align:right}
+.stat-bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.stat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#16a34a)}
+.stat-row.low .stat-bar i{background:linear-gradient(90deg,#f97316,#ea580c)}
+.stat-total{
+  margin-top:10px;text-align:center;font-weight:800;color:var(--poke-blue-dark);
+  background:#eff6ff;border-radius:10px;padding:6px;
+}
+.hint{text-align:center;color:var(--muted);font-size:.92rem;margin-top:14px}
+article.seo{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:26px 22px;margin:26px 0 34px;box-shadow:0 10px 30px rgba(29,78,137,.08);
+}
+article.seo h2{
+  font-family:'Fredoka',sans-serif;color:var(--poke-blue-dark);
+  font-size:1.45rem;margin:26px 0 10px;line-height:1.35;
+}
+article.seo h2:first-child{margin-top:0}
+article.seo h3{
+  font-family:'Fredoka',sans-serif;color:var(--poke-blue-dark);
+  font-size:1.12rem;margin:18px 0 8px;
+}
+article.seo p{margin-bottom:12px}
+article.seo ul,article.seo ol{margin:0 0 14px 22px}
+article.seo li{margin-bottom:6px}
+article.seo .faq details{
+  border:1px solid var(--line);border-radius:12px;margin-bottom:10px;
+  background:#f8fafc;overflow:hidden;
+}
+article.seo .faq summary{
+  cursor:pointer;padding:14px 16px;font-weight:800;color:var(--poke-blue-dark);
+  list-style:none;
+}
+article.seo .faq summary::-webkit-details-marker{display:none}
+article.seo .faq summary::before{content:'+ ';color:var(--poke-red);font-weight:800}
+article.seo .faq details[open ] summary::before{content:'– '}
+article.seo .faq .ans{padding:0 16px 14px;color:#374151}
+footer.site{
+  text-align:center;color:var(--muted);font-size:.88rem;padding:0 16px 30px;
+}
+footer.site b{color:var(--poke-blue-dark)}
+@media (min-width:640px){
+  .tool{padding:28px 26px 30px}
+  article.seo{padding:32px 30px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="ball" aria-hidden="true">●</div>
+    <h1>Pokemon <span>Randomizer</span> Generator</h1>
+    <p>Generate a random Pokemon or a full random team of 6 — with official artwork, types, base stats and abilities. Free, instant, no sign-up.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="tool" aria-label="Pokemon randomizer tool">
+      <h2>🎲 Random Pokemon Generator</h2>
+      <p class="sub">Pick a generation, hit a button, and meet your Pokemon!</p>
+
+      <div class="controls">
+        <label for="genFilter">Generation</label>
+        <select id="genFilter">
+          <option value="all" selected>All Generations (1–1025)</option>
+          <option value="1">Gen 1 – Kanto (1–151)</option>
+          <option value="2">Gen 2 – Johto (152–251)</option>
+          <option value="3">Gen 3 – Hoenn (252–386)</option>
+          <option value="4">Gen 4 – Sinnoh (387–493)</option>
+          <option value="5">Gen 5 – Unova (494–649)</option>
+          <option value="6">Gen 6 – Kalos (650–721)</option>
+          <option value="7">Gen 7 – Alola (722–809)</option>
+          <option value="8">Gen 8 – Galar (810–905)</option>
+          <option value="9">Gen 9 – Paldea (906–1025)</option>
+        </select>
+        <button class="btn btn-primary" id="btnSingle" type="button">⚡ Generate Random Pokemon</button>
+        <button class="btn btn-secondary" id="btnTeam" type="button">👥 Generate Random Team</button>
+      </div>
+
+      <div class="status" id="status" aria-live="polite"></div>
+
+      <div class="error-box" id="errorBox" role="alert">
+        <p>⚠️ Couldn't load Pokemon data. Please check your internet connection and try again.</p>
+        <button class="btn btn-retry" id="btnRetry" type="button">Try Again</button>
+      </div>
+
+      <div class="results" id="results">
+        <p class="hint">👆 Press a button above to generate your first random Pokemon. Gotta catch 'em all!</p>
+      </div>
+    </section>
+
+    <article class="seo">
+      <h2>What Is a Pokemon Randomizer?</h2>
+      <p>A <strong>Pokemon randomizer</strong> is a free online tool that picks a Pokemon completely at random from the full Pokedex — all 1,025 Pokemon from Generation 1 (Kanto) through Generation 9 (Paldea). Instead of choosing your favourite Pokemon every time, a randomizer surprises you: one click can give you a legendary like Mewtwo, a starter like Charmander, or an underrated gem like Ludicolo. It is the fastest way to discover Pokemon you would never normally pick, and it is the heart of many of the most popular ways to play Pokemon today.</p>
+      <p>Our <strong>Pokemon Randomizer Generator</strong> uses the official PokeAPI database, so every result is a real Pokemon with its real official artwork, real types, real base stats, real height and weight, and real abilities. Nothing is made up. You can generate a single random Pokemon, or a complete random team of six — the same size as a real battle party.</p>
+
+      <h2>How Does Random Pokemon Generation Work?</h2>
+      <p>Random Pokemon generation is simple in concept but surprisingly useful. Behind the scenes, the generator picks a random Pokedex number inside the range you choose — for example 1 to 151 for Generation 1, or 1 to 1,025 for every generation at once — and then looks that Pokemon up in the PokeAPI database. Because the number is chosen by a true random process, every Pokemon in the range has exactly the same chance of appearing. There is no weighting, no favouritism, and no pattern to predict.</p>
+      <p>Each result comes with the information that actually matters for playing: the Pokemon's <strong>type or types</strong> (such as Fire, Water, Electric or Dragon), its <strong>base stats</strong> (HP, Attack, Defense, Special Attack, Special Defense and Speed), its <strong>abilities</strong>, and its <strong>height and weight</strong>. Base stats are shown as bars so you can see at a glance whether your Pokemon is a fast attacker, a bulky wall, or a balanced all-rounder. The total of all six base stats is also shown, which is a quick way to judge overall strength — most fully evolved Pokemon total between 450 and 600, while legendaries often reach 600 or more.</p>
+
+      <h3>Generation Filter: Gen 1 to Gen 9</h3>
+      <p>The generation filter lets you narrow the random pool to the Pokemon you know and love. Choose <strong>Gen 1 (Kanto)</strong> for the original 151, <strong>Gen 2 (Johto)</strong> for the classics like Typhlosion and Umbreon, or <strong>Gen 9 (Paldea)</strong> for the newest Pokemon like Sprigatito and Koraidon. Playing a game from a specific era? Set the filter to match it, and your random results will fit right in.</p>
+
+      <h2>Pokemon Randomizer for Nuzlocke and Challenge Runs</h2>
+      <p>The most popular use of a Pokemon randomizer is the <strong>Nuzlocke challenge</strong>, a fan-made set of rules that turns a normal Pokemon game into a high-stakes adventure. In a Nuzlocke run, you may only catch the first Pokemon you meet in each area, and any Pokemon that faints is considered dead and must be released or boxed forever. Randomizers take this further: many players randomize the wild Pokemon in their game, so they never know what they will meet next. Our generator is perfect for planning and practising Nuzlocke runs — generate a random team and ask yourself: could I beat the Elite Four with this?</p>
+      <p>Randomizers also power other challenge runs. In a <strong>random team challenge</strong>, you must play through the whole game using only the six Pokemon the randomizer gives you — no swapping, no exceptions. In a <strong>monotype random challenge</strong>, you generate Pokemon until you have a full team of one type. In a <strong>random starter challenge</strong>, your very first Pokemon is decided by the randomizer, and you build your journey around whatever you get. These challenges are popular with streamers and YouTubers precisely because they are unpredictable: a team of six random Pokemon can be hilariously weak or shockingly strong, and that is the fun.</p>
+
+      <h2>Best Uses for a Random Pokemon Generator</h2>
+      <ul>
+        <li><strong>Team building:</strong> generate a random team of six and test it in Pokemon Showdown, Scarlet and Violet, or any battle simulator. Random teams reveal type combinations and strategies you would never think of on your own.</li>
+        <li><strong>Nuzlocke planning:</strong> practise with random teams before starting a real Nuzlocke run, so you learn to work with whatever the game gives you.</li>
+        <li><strong>Trivia and quizzes:</strong> use the generator to pick a mystery Pokemon for friends to guess from its type and stats.</li>
+        <li><strong>Art and writing prompts:</strong> artists and fan-fiction writers use random Pokemon as drawing and story prompts — a random Pokemon a day keeps the ideas flowing.</li>
+        <li><strong>Deciding who to catch:</strong> stuck choosing your next team member? Let the randomizer decide and commit to the result.</li>
+        <li><strong>Fun with friends:</strong> generate a team each, battle, and see whose random luck was better. Loser picks the next random team.</li>
+      </ul>
+
+      <h2>How to Use This Pokemon Randomizer Generator</h2>
+      <ol>
+        <li><strong>Choose a generation</strong> from the dropdown — or leave it on "All Generations" to include every Pokemon from 1 to 1,025.</li>
+        <li><strong>Click "Generate Random Pokemon"</strong> for a single random Pokemon, or <strong>"Generate Random Team"</strong> for six different random Pokemon at once.</li>
+        <li><strong>Read the card:</strong> check the type badges to see strengths and weaknesses, read the base-stat bars to understand the Pokemon's role, and note its abilities.</li>
+        <li><strong>Generate again</strong> as many times as you like — it is completely free and unlimited. Every click is a brand-new random result.</li>
+      </ol>
+      <p>The tool works on phones, tablets and computers, and it needs no account and no download. All data comes live from PokeAPI, the free community Pokemon database, so the information is always accurate and up to date.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is this Pokemon randomizer free to use?</summary>
+          <div class="ans">Yes, it is 100% free and unlimited. You can generate as many random Pokemon and random teams as you want, with no sign-up, no download and no payment. The tool runs in your browser and fetches data from the free PokeAPI.</div>
+        </details>
+        <details>
+          <summary>How many Pokemon can the randomizer generate?</summary>
+          <div class="ans">The randomizer covers all 1,025 Pokemon, from Bulbasaur (#0001) to Pecharunt (#1025), spanning Generation 1 (Kanto) through Generation 9 (Paldea). Use the generation filter to limit results to a single generation, or keep it on "All Generations" for the full range.</div>
+        </details>
+        <details>
+          <summary>Can I use this randomizer for a Nuzlocke run?</summary>
+          <div class="ans">Absolutely. Nuzlocke players use randomizers to pick starters, plan teams and practise with unpredictable parties. Generate a random team of six and challenge yourself to beat the game with it — that is exactly the spirit of a Nuzlocke or random-team challenge run.</div>
+        </details>
+        <details>
+          <summary>Does a random team ever contain the same Pokemon twice?</summary>
+          <div class="ans">No. When you generate a random team, the tool picks six different Pokedex numbers, so every team member is unique. A single random Pokemon can repeat across separate generations, of course — that is part of the randomness.</div>
+        </details>
+        <details>
+          <summary>Where does the Pokemon data come from?</summary>
+          <div class="ans">All Pokemon data — names, official artwork, types, base stats, height, weight and abilities — comes live from PokeAPI (pokeapi.co), the free public Pokemon API used by developers and fans worldwide. Because the data is fetched live, it is always accurate.</div>
+        </details>
+        <details>
+          <summary>Can I generate a random shiny or legendary Pokemon?</summary>
+          <div class="ans">Yes — legendary and mythical Pokemon are included in the random pool, so you have a real chance of generating Pokemon like Mewtwo, Rayquaza or Zacian. Shiny variants are not shown by this generator; it displays the standard official artwork for each Pokemon.</div>
+        </details>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="site">
+  <p><b>Pokemon Randomizer Generator</b> — a free fan-made tool. Pokemon and Pokemon character names are trademarks of Nintendo. Data provided by <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a>.</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+var API_BASE = 'https://pokeapi.co/api/v2/pokemon/';
+
+var GEN_RANGES = {
+  all: [1, 1025],
+  '1': [1, 151],
+  '2': [152, 251],
+  '3': [252, 386],
+  '4': [387, 493],
+  '5': [494, 649],
+  '6': [650, 721],
+  '7': [722, 809],
+  '8': [810, 905],
+  '9': [906, 1025]
+};
+
+var TYPE_COLORS = {
+  normal: '#A8A77A', fire: '#EE8130', water: '#6390F0', electric: '#F7D02C',
+  grass: '#7AC74C', ice: '#96D9D6', fighting: '#C22E28', poison: '#A33EA1',
+  ground: '#E2BF65', flying: '#A98FF3', psychic: '#F95587', bug: '#A6B91A',
+  rock: '#B6A136', ghost: '#735797', dragon: '#6F35FC', dark: '#705746',
+  steel: '#B7B7CE', fairy: '#D685AD'
+};
+
+var STAT_LABELS = {
+  hp: 'HP', attack: 'Attack', defense: 'Defense',
+  'special-attack': 'Sp. Atk', 'special-defense': 'Sp. Def', speed: 'Speed'
+};
+var STAT_ORDER = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'];
+var MAX_STAT = 255;
+
+var statusEl = document.getElementById('status');
+var errorBox = document.getElementById('errorBox');
+var resultsEl = document.getElementById('results');
+var genFilter = document.getElementById('genFilter');
+var btnSingle = document.getElementById('btnSingle');
+var btnTeam = document.getElementById('btnTeam');
+var btnRetry = document.getElementById('btnRetry');
+
+var lastAction = null; // 'single' or 'team'
+var busy = false;
+
+function cap(s){
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function getRange(){
+  var v = genFilter.value;
+  return GEN_RANGES[v] || GEN_RANGES.all;
+}
+
+function randInt(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function setLoading(msg){
+  busy = true;
+  errorBox.classList.remove('show');
+  statusEl.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="loading-text">' + msg + '</span>';
+  btnSingle.disabled = true;
+  btnTeam.disabled = true;
+}
+
+function clearLoading(){
+  busy = false;
+  statusEl.innerHTML = '';
+  btnSingle.disabled = false;
+  btnTeam.disabled = false;
+}
+
+function showError(){
+  clearLoading();
+  errorBox.classList.add('show');
+  errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function fetchPokemon(id){
+  return fetch(API_BASE + id).then(function(res){
+    if(!res.ok){ throw new Error('API error ' + res.status); }
+    return res.json();
+  });
+}
+
+function statRows(p){
+  var byName = {};
+  p.stats.forEach(function(s){ byName[s.stat.name] = s.base_stat; });
+  var total = 0;
+  var rows = STAT_ORDER.map(function(key){
+    var val = byName[key] || 0;
+    total += val;
+    var pct = Math.max(4, Math.round(val / MAX_STAT * 100));
+    var low = val < 60 ? ' low' : '';
+    return '<div class="stat-row' + low + '"><span class="sname">' + STAT_LABELS[key] +
+      '</span><span class="sval">' + val + '</span>' +
+      '<span class="stat-bar"><i style="width:' + pct + '%"></i></span></div>';
+  }).join('');
+  return { rows: rows, total: total };
+}
+
+function cardHtml(p){
+  var art = (p.sprites && p.sprites.other && p.sprites.other['official-artwork'] && p.sprites.other['official-artwork'].front_default)
+    || (p.sprites && p.sprites.front_default) || '';
+  var types = p.types.map(function(t){
+    var name = t.type.name;
+    var color = TYPE_COLORS[name] || '#777';
+    return '<span class="type-badge" style="background:' + color + '">' + name + '</span>';
+  }).join('');
+  var abilities = p.abilities.map(function(a){
+    return '<span class="ab">' + a.ability.name.replace(/-/g, ' ') + '</span>';
+  }).join('');
+  var heightM = (p.height / 10).toFixed(1) + ' m';
+  var weightKg = (p.weight / 10).toFixed(1) + ' kg';
+  var st = statRows(p);
+  var num = String(p.id).padStart(4, '0');
+
+  return '<article class="pcard">' +
+    '<div class="phead">' +
+      '<span class="pnum">#' + num + '</span>' +
+      (art ? '<img class="pimg" src="' + art + '" alt="' + cap(p.name) + ' official artwork" loading="lazy">' : '') +
+      '<h3>' + cap(p.name) + '</h3>' +
+      '<div class="types">' + types + '</div>' +
+    '</div>' +
+    '<div class="pbody">' +
+      '<div class="meta-row">' +
+        '<div class="meta-cell"><span>Height</span><strong>' + heightM + '</strong></div>' +
+        '<div class="meta-cell"><span>Weight</span><strong>' + weightKg + '</strong></div>' +
+      '</div>' +
+      '<div class="abilities"><b>Abilities:</b> ' + abilities + '</div>' +
+      '<div class="stats"><h4>Base Stats</h4>' + st.rows +
+        '<div class="stat-total">Total Base Stats: ' + st.total + '</div>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function generateSingle(){
+  if(busy){ return; }
+  lastAction = 'single';
+  setLoading('Summoning a random Pokemon…');
+  var r = getRange();
+  var id = randInt(r[0], r[1]);
+  fetchPokemon(id).then(function(p){
+    clearLoading();
+    resultsEl.className = 'results';
+    resultsEl.innerHTML = cardHtml(p);
+  }).catch(function(){
+    showError();
+  });
+}
+
+function generateTeam(){
+  if(busy){ return; }
+  lastAction = 'team';
+  setLoading('Assembling your random team of 6…');
+  var r = getRange();
+  var ids = [];
+  while(ids.length < 6){
+    var id = randInt(r[0], r[1]);
+    if(ids.indexOf(id) === -1){ ids.push(id); }
+  }
+  Promise.all(ids.map(fetchPokemon)).then(function(list){
+    clearLoading();
+    resultsEl.className = 'results team';
+    resultsEl.innerHTML = list.map(cardHtml).join('');
+  }).catch(function(){
+    showError();
+  });
+}
+
+btnSingle.addEventListener('click', generateSingle);
+btnTeam.addEventListener('click', generateTeam);
+btnRetry.addEventListener('click', function(){
+  errorBox.classList.remove('show');
+  if(lastAction === 'team'){ generateTeam(); }
+  else { generateSingle(); }
+});
+})();
+</script>
+
+
+<style>
+.sks-more{max-width:920px;margin:34px auto 0;padding:22px 18px;background:#fff;border:1px solid #d8e7dc;border-radius:18px;box-shadow:0 4px 14px rgba(46,111,64,.07);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.sks-more h2{font-size:1.15rem;color:#235732;margin:0 0 12px;text-align:center}
+.sks-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sks-more a{display:block;padding:12px 14px;background:#eaf2ec;border:1px solid #d8e7dc;border-radius:12px;color:#2e6f40;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center}
+.sks-more a:hover{background:#2e6f40;color:#fff}
+</style>
+
+<nav class="sks-more" aria-label="More free tools"><h2>More Free Tools</h2><ul><li><a href="https://surahdua57-ai.github.io/tasbih-counter/">Tasbih Counter</a></li><li><a href="https://surahdua57-ai.github.io/agrani-bank-loan-calculator/">Agrani Bank Loan Calculator</a></li><li><a href="https://surahdua57-ai.github.io/brac-bank-loan-calculator/">BRAC Bank Loan Calculator</a></li></ul></nav>
+</body>
+</html>
